@@ -1,29 +1,13 @@
 <!DOCTYPE html>
-<html>
-
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JSFiddle L12gjnqr</title>
-
-  <style>
-    
-  </style>
-
-  
-</head>
-<body>
-  <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>İskender Simulator Pro - Mobil & Masaüstü</title>
+    <title>İskender Simulator Pro - Ultra Sürüm</title>
     <style>
         * {
             box-sizing: border-box;
-            touch-action: manipulation; /* Mobil ekran zoom yapmasını engeller */
+            touch-action: manipulation;
         }
 
         body {
@@ -44,7 +28,7 @@
             padding: 15px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             width: 100%;
-            max-width: 800px;
+            max-width: 850px;
             position: relative;
         }
 
@@ -119,6 +103,7 @@
             background-color: #000;
             width: 100%;
             height: 100%;
+            cursor: pointer;
         }
 
         .overlay {
@@ -144,7 +129,9 @@
             border: 1px solid #334155;
             text-align: center;
             width: 100%;
-            max-width: 340px;
+            max-width: 420px;
+            max-height: 90%;
+            overflow-y: auto;
         }
 
         .giris-kutusu h2 { margin-top: 0; color: #facc15; font-size: 18px; }
@@ -164,7 +151,7 @@
             padding: 8px 10px;
             border-radius: 6px;
             margin-bottom: 10px;
-            font-size: 12px;
+            font-size: 11px;
             text-align: center;
         }
 
@@ -177,10 +164,10 @@
 
         button {
             border: none;
-            padding: 12px 8px;
+            padding: 10px 6px;
             border-radius: 6px;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 11px;
             cursor: pointer;
             transition: transform 0.1s, opacity 0.2s;
             user-select: none;
@@ -190,14 +177,14 @@
 
         .btn-mod { background-color: #6366f1; color: white; margin-bottom: 8px; width: 100%; }
         .btn-yon { background-color: #3b82f6; color: white; }
-        .btn-islem { background-color: #eab308; color: #0f172a; }
-        .btn-servis { background-color: #22c55e; color: white; grid-column: span 2; }
         .btn-depo { background-color: #a855f7; color: white; grid-column: span 2; }
         .btn-cirak { background-color: #ec4899; color: white; }
+        .btn-gelistir { background-color: #f59e0b; color: white; }
         .btn-kaydet { background-color: #06b6d4; color: white; }
         .btn-duraklat { background-color: #ef4444; color: white; }
         .btn-sifirla { background-color: #f97316; color: white; }
         .btn-basla { background-color: #22c55e; color: white; width: 100%; padding: 12px; margin-top: 10px; }
+        .btn-menu { background-color: #8b5cf6; color: white; }
 
         #durum {
             grid-column: 1 / -1;
@@ -210,9 +197,14 @@
             text-align: center;
         }
 
-        /* Mobil Cihaz Özel Uyarlamaları */
+        .menu-liste {
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
         @media (max-width: 600px) {
-            button { padding: 10px 4px; font-size: 11px; }
+            button { padding: 10px 4px; font-size: 10px; }
             #ust-bar { font-size: 12px; }
             #gorev-kutusu { font-size: 11px; }
         }
@@ -225,9 +217,11 @@
         <div class="rozet">👤 <span id="lbl-kullanici" style="color:#facc15;">Misafir</span></div>
         <div class="rozet">💰 <span id="kasa" style="color:#4ade80;">150</span> ₺</div>
         <div>
+            <button class="btn-menu" onclick="menuAcKapat()">📜 Menü</button>
             <button class="btn-kaydet" onclick="oyunuKaydet()">💾</button>
             <button class="btn-sifirla" onclick="oyunuYenidenBaslat()">🔄</button>
-            <button class="btn-duraklat" onclick="oyunDuraklatAç()">⏸️</button>
+            <button class="btn-duraklat" onclick="oyunDuraklatAc()">⏸️</button>
+            <button style="background:#64748b; color:white;" onclick="tamEkranGec()">⛶</button>
             <button style="background:#64748b; color:white;" onclick="cikisYap()">🚪</button>
         </div>
         <div class="rozet">Müşteri: <span id="m-sayi" style="color:#f43f5e;">1</span></div>
@@ -250,27 +244,97 @@
             <div class="giris-kutusu">
                 <h2>🎮 Cihaz Tipi Seçin</h2>
                 <p style="font-size: 12px; color: #94a3b8; margin-bottom: 15px;">En iyi deneyim için cihazınızı seçin:</p>
-                <button class="btn-mod" onclick="modSec('mobil')">📱 Mobil / Tablet (Büyük Butonlar)</button>
+                <button class="btn-mod" onclick="modSec('mobil')">📱 Mobil / Tablet</button>
                 <button class="btn-mod" style="background-color:#3b82f6;" onclick="modSec('masaustu')">💻 Masaüstü / Bilgisayar</button>
+            </div>
+        </div>
+
+        <div id="secim-overlay" class="overlay" style="display: none;">
+            <div class="giris-kutusu">
+                <h2>👤 Hesap İşlemi</h2>
+                <p style="font-size: 12px; color: #94a3b8; margin-bottom: 15px;">Dükkanına devam etmek için ne yapmak istersin?</p>
+                <button class="btn-mod" style="background-color:#22c55e;" onclick="secimYonlendir('giris')">🔑 Giriş Yap</button>
+                <button class="btn-mod" style="background-color:#a855f7; margin-top:5px;" onclick="secimYonlendir('kayit')">📝 Kayıt Ol</button>
             </div>
         </div>
 
         <div id="giris-overlay" class="overlay" style="display: none;">
             <div class="giris-kutusu">
-                <h2>🔑 Dükkan Girişi</h2>
+                <h2 id="form-baslik">🔑 Dükkan Girişi</h2>
                 <input type="text" id="txt-kullanici-adi" placeholder="Kullanıcı Adın">
                 <input type="password" id="txt-sifre" placeholder="Şifren">
-                <button class="btn-basla" onclick="girisVeyaKayit()">Giriş Yap / Kayıt Ol</button>
-                <p style="font-size: 11px; color: #94a3b8; margin-top: 10px;">
-                    *Kayıtlı değilseniz otomatik yeni hesap açılır.
-                </p>
+                <button class="btn-basla" id="btn-islem-yap" onclick="islemYap()">Giriş Yap</button>
+                <button class="btn-duraklat" style="width:100%; margin-top:8px;" onclick="geriDonSecim()">🔙 Geri Dön</button>
+            </div>
+        </div>
+
+        <div id="ogretici-overlay" class="overlay" style="display: none; z-index: 50;">
+            <div class="giris-kutusu">
+                <h2 style="color:#22c55e;">🎓 Ustanın Çırağına Tavsiyeleri</h2>
+                <div style="text-align: left; font-size: 14px; line-height: 1.6; margin-bottom: 15px;">
+                    <p>Hoş geldin! Müşteriyi bekletmeden siparişi hazırlamalısın:</p>
+                    <ul style="padding-left: 20px;">
+                        <li>Önce tabağa <b>🫓 Pide</b> koy.</li>
+                        <li>Sonra sağa dönüp tezgahtan <b>🥩 Et</b> kes ve tabağa ekle.</li>
+                        <li>Siparişe göre <b>🍅 Salça</b>, <b>🧈 Yağ</b> veya <b>🥛 Yoğurt</b> dök.</li>
+                        <li>İçeceklerden <b>Z-Cola, Z-IcedTea, Z-Göz, Ayran</b> veya <b>Şalgam</b> seç.</li>
+                        <li>Tabağa tıklayıp büyük ekranda kontrol et ve <b>✅ Servis Et!</b></li>
+                    </ul>
+                </div>
+                <button class="btn-basla" onclick="ogreticiKapat()">Anladım Ustam! 👍</button>
+            </div>
+        </div>
+
+        <div id="menu-overlay" class="overlay" style="display: none;">
+            <div class="giris-kutusu">
+                <h2>📜 DÜKKAN MENÜSÜ & TARİFLER</h2>
+                <div class="menu-liste">
+                    <p>🍽️ <b>Porsiyon Türleri:</b></p>
+                    <p style="margin-left: 10px; font-size: 12px; color: #cbd5e1;">
+                        • 🤏 <b>Yarım:</b> 1 Parça Et<br>
+                        • 👤 <b>Normal:</b> 2-3 Parça Et<br>
+                        • 🦍 <b>Mega:</b> 4 Parça Et
+                    </p>
+                    <hr style="border-color:#334155;">
+                    <p>🫓 <b>Pide Tabanı:</b> 20 ₺</p>
+                    <p>🥩 <b>Et Döner (Parça):</b> 50 ₺</p>
+                    <p>🍅 <b>Salça Sos:</b> 20 ₺</p>
+                    <p>🧈 <b>Tereyağ:</b> 30 ₺</p>
+                    <p>🥛 <b>Yoğurt:</b> 20 ₺</p>
+                    <hr style="border-color:#334155;">
+                    <p>🥤 <b>Z-Cola:</b> 25 ₺</p>
+                    <p>🧊 <b>Z-IcedTea:</b> 25 ₺</p>
+                    <p>🍾 <b>Z-Göz (Gazoz):</b> 20 ₺</p>
+                    <p>🥛 <b>Ayran:</b> 15 ₺</p>
+                    <p>🍷 <b>Şalgam:</b> 20 ₺</p>
+                    <hr style="border-color:#334155;">
+                    <p style="color:#facc15;">♿ <b>Nadir Müşteri:</b> Tekerlekli sandalyeli müşteriler <b>2X Bahşiş</b> verir!</p>
+                </div>
+                <button class="btn-duraklat" style="width:100%; padding:10px; margin-top:10px;" onclick="menuAcKapat()">Kapat</button>
+            </div>
+        </div>
+
+        <div id="gelistir-overlay" class="overlay" style="display: none;">
+            <div class="giris-kutusu">
+                <h2>🏪 Dükkan Geliştirme</h2>
+                <p style="font-size:12px; color:#94a3b8;">Dükkanını büyüterek daha çok kazanç elde et!</p>
+                
+                <div style="text-align:left; font-size:13px; margin: 10px 0;">
+                    <p>🪑 <b>Masa Seviyesi:</b> <span id="lvl-masa">1</span> (+Sabır Süresi)</p>
+                    <button class="btn-mod" style="background:#f59e0b;" onclick="gelistir('masa')">Yükselt (<span id="fiyat-masa">200</span>₺)</button>
+                    
+                    <p style="margin-top:10px;">✨ <b>Dekorasyon:</b> <span id="lvl-dekor">1</span> (+Ekstra Bahşiş)</p>
+                    <button class="btn-mod" style="background:#f59e0b;" onclick="gelistir('dekor')">Yükselt (<span id="fiyat-dekor">150</span>₺)</button>
+                </div>
+
+                <button class="btn-duraklat" style="width:100%; padding:10px; margin-top:10px;" onclick="gelistirKapat()">Kapat</button>
             </div>
         </div>
 
         <div id="ayarlar-overlay" class="overlay" style="display: none;">
             <div class="giris-kutusu">
                 <h2 style="color:#facc15;">⏸️ OYUN DURDURULDU</h2>
-                <button class="btn-basla" onclick="oyunDuraklatAç()">▶️ Devam Et</button>
+                <button class="btn-basla" onclick="oyunDuraklatAc()">▶️ Devam Et</button>
                 <button class="btn-kaydet" style="width:100%; padding:12px; margin-top:8px;" onclick="oyunuKaydet()">💾 Kaydet</button>
                 <button class="btn-sifirla" style="width:100%; padding:12px; margin-top:8px;" onclick="oyunuYenidenBaslat()">🔄 Yeniden Başlat</button>
             </div>
@@ -279,26 +343,27 @@
 
     <div id="stok-paneli">
         📦 <b>Depo:</b> 
+        Pide: <span id="stok-pide">5</span>/10 | 
         Et: <span id="stok-et">5</span>/10 | 
         Salça: <span id="stok-salca">3</span>/5 | 
         Yağ: <span id="stok-tereyag">3</span>/5 | 
-        Yoğurt: <span id="stok-yogurt">3</span>/5
+        Yoğurt: <span id="stok-yogurt">3</span>/5 | 
+        Z-Cola: <span id="stok-zcola">5</span>/5 | 
+        Z-Tea: <span id="stok-zicetea">5</span>/5 | 
+        Z-Göz: <span id="stok-zgoz">5</span>/5 | 
+        Ayran: <span id="stok-ayran">5</span>/5 | 
+        Şalgam: <span id="stok-salgam">5</span>/5
     </div>
 
     <div id="tezgah">
         <button class="btn-yon" onclick="don(-90)">↺ Sola Dön</button>
         <button class="btn-yon" onclick="don(90)">↻ Sağa Dön</button>
-        
-        <button class="btn-islem" onclick="etEkle()">🥩 Döner Kes</button>
-        <button class="btn-islem" onclick="sosEkle('tereyag')">🧈 Tereyağı</button>
-        <button class="btn-islem" onclick="sosEkle('salca')">🍅 Salça Sos</button>
-        <button class="btn-islem" onclick="sosEkle('yogurt')">🥛 Yoğurt</button>
 
-        <button class="btn-servis" onclick="servisEt()">🍽️ SERVİS ET & ÖDEME AL</button>
         <button class="btn-depo" onclick="depodanAl()">📦 Depoyu Doldur</button>
         <button class="btn-cirak" onclick="cirakAl()">👨‍🍳 <span id="btn-cirak">Çırak (150₺)</span></button>
+        <button class="btn-gelistir" onclick="gelistirAc()">🛠️ Dükkan Geliştir</button>
 
-        <div id="durum">Hazırlanan Tabak: Boş | Tutar: 0 ₺</div>
+        <div id="durum">Hazırlanan Tabak: Boş | Tutar: 0 ₺ | 💡 Tabağa dokunarak tam ekran moduna geçebilirsin!</div>
     </div>
 </div>
 
@@ -308,6 +373,7 @@
 
     let mevcutKullanici = null;
     let oyunModu = 'masaustu';
+    let aktifIslemTuru = 'giris';
 
     let kasa = 150; 
     let musteriSayisi = 1;
@@ -315,18 +381,24 @@
     let oyunDurdu = true;
     let cirakVar = false;
     let cirakInterval = null;
+    let tabakZoomModu = false; 
 
-    const MAKS_SURE = 30;
-    let kalanSure = MAKS_SURE;
+    let seviyeMasa = 1;
+    let seviyeDekor = 1;
+
+    let maksSure = 30;
+    let kalanSure = maksSure;
     let zamanlayici = null;
 
     let musteriX = -100; 
-    let stok = { et: 5, tereyag: 3, salca: 3, yogurt: 3 };
-    let tabak = { et: 0, tereyag: false, salca: false, yogurt: false };
+    let stok = { pide: 5, et: 5, tereyag: 3, salca: 3, yogurt: 3, zcola: 5, zicetea: 5, zgoz: 5, ayran: 5, salgam: 5 };
+    let tabak = { pide: false, et: 0, tereyag: false, salca: false, yogurt: false, icecek: null };
     
-    const FIYATLAR = { etParca: 50, tereyag: 30, salca: 20, yogurt: 20 };
-    const DEPO_MALIYET = { et: 20, tereyag: 10, salca: 5, yogurt: 5 };
-    const MAX_STOK = { et: 10, tereyag: 5, salca: 5, yogurt: 5 };
+    const FIYATLAR = { 
+        pide: 20, etParca: 50, tereyag: 30, salca: 20, yogurt: 20, 
+        zcola: 25, zicetea: 25, zgoz: 20, ayran: 15, salgam: 20 
+    };
+    const MAX_STOK = { pide: 10, et: 10, tereyag: 5, salca: 5, yogurt: 5, zcola: 5, zicetea: 5, zgoz: 5, ayran: 5, salgam: 5 };
 
     let siparis = {};
 
@@ -338,21 +410,141 @@
         { tanimTR: "5 Müşteriye Servis Yap", hedef: 5, odul: 200, tip: "servis" }
     ];
 
+    function tamEkranGec() {
+        const el = document.documentElement;
+        if (!document.fullscreenElement) {
+            if (el.requestFullscreen) el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            else if (el.msRequestFullscreen) el.msRequestFullscreen();
+        }
+    }
+
+    function don(yonAci) {
+        if (tabakZoomModu) return;
+        aci = (aci + yonAci + 360) % 360;
+        guncelle();
+    }
+
+    canvas.addEventListener('click', function(e) {
+        if (oyunDurdu) return;
+        const rect = canvas.getBoundingClientRect();
+        const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+        if (tabakZoomModu) {
+            if (clickX >= 650 && clickX <= 770 && clickY >= 20 && clickY <= 70) {
+                tabakZoomModu = false;
+                guncelle();
+                return;
+            }
+            if (clickX >= 300 && clickX <= 500 && clickY >= 330 && clickY <= 380) {
+                servisEt();
+                tabakZoomModu = false;
+                return;
+            }
+            return;
+        }
+
+        const m = (aci % 360 + 360) % 360;
+
+        if (m === 0) {
+            // Ana tezgah önü (Pide, Yağ, Salça, Yoğurt, İçecekler)
+            if (clickX >= 215 && clickX <= 290 && clickY >= 310 && clickY <= 370) { pideEkle(); return; }
+            if (clickX >= 680 && clickX <= 780 && clickY >= 100 && clickY <= 220) { etEkle(); return; }
+            if (clickX >= 295 && clickX <= 355 && clickY >= 310 && clickY <= 370) { sosEkle('tereyag'); return; }
+            if (clickX >= 530 && clickX <= 595 && clickY >= 310 && clickY <= 370) { sosEkle('salca'); return; }
+            if (clickX >= 600 && clickX <= 665 && clickY >= 310 && clickY <= 370) { sosEkle('yogurt'); return; }
+            
+            // İçecek butonları kontrolü (Soldaki içecek barı)
+            if (clickX >= 5 && clickX <= 42 && clickY >= 315 && clickY <= 360) { icecekEkle('zcola'); return; }
+            if (clickX >= 48 && clickX <= 82 && clickY >= 315 && clickY <= 360) { icecekEkle('zicetea'); return; }
+            if (clickX >= 86 && clickX <= 120 && clickY >= 315 && clickY <= 360) { icecekEkle('zgoz'); return; }
+            if (clickX >= 124 && clickX <= 158 && clickY >= 315 && clickY <= 360) { icecekEkle('ayran'); return; }
+            if (clickX >= 162 && clickX <= 196 && clickY >= 315 && clickY <= 360) { icecekEkle('salgam'); return; }
+
+            if (Math.hypot(clickX - 400, clickY - 340) <= 55) {
+                tabakZoomModu = true;
+                guncelle();
+                return;
+            }
+        } else if (m === 270) {
+            if (clickX >= 340 && clickX <= 460 && clickY >= 50 && clickY <= 200) { etEkle(); return; }
+        } else if (m === 180) {
+            if (clickX >= 150 && clickX <= 370 && clickY >= 120 && clickY <= 200) { depodanAl(); return; }
+        }
+    });
+
+    function pideEkle() {
+        if (stok.pide <= 0) return alert("❌ Depoda pide kalmadı!");
+        if (tabak.pide) return alert("Tabakta zaten pide var!");
+        stok.pide--;
+        tabak.pide = true;
+        guncelle();
+    }
+
+    function etEkle() {
+        if (stok.et <= 0) return alert("❌ Depoda et kalmadı!");
+        if (tabak.et >= 4) return alert("Tabak daha fazla et almıyor!");
+        stok.et--;
+        tabak.et++;
+        gorevIlerle('et');
+        guncelle();
+    }
+
+    function sosEkle(tur) {
+        if (stok[tur] <= 0) return alert(`❌ Depoda ${tur} kalmadı!`);
+        if (tabak[tur]) return alert(`Tabakta zaten ${tur} var!`);
+        stok[tur]--;
+        tabak[tur] = true;
+        guncelle();
+    }
+
+    function icecekEkle(tur) {
+        if (stok[tur] <= 0) return alert(`❌ Depoda ${tur} kalmadı!`);
+        stok[tur]--;
+        tabak.icecek = tur;
+        guncelle();
+    }
+
     function modSec(mod) {
         oyunModu = mod;
+        tamEkranGec();
         document.getElementById('mod-overlay').style.display = "none";
-        document.getElementById('giris-overlay').style.display = "flex";
+        document.getElementById('secim-overlay').style.display = "flex";
         
         if (mod === 'mobil') {
             document.querySelectorAll('button').forEach(btn => {
-                btn.style.minHeight = "48px";
+                btn.style.minHeight = "44px";
             });
         }
     }
 
-    function girisVeyaKayit() {
+    function secimYonlendir(tur) {
+        aktifIslemTuru = tur;
+        document.getElementById('secim-overlay').style.display = "none";
+        document.getElementById('giris-overlay').style.display = "flex";
+
+        const baslik = document.getElementById('form-baslik');
+        const btn = document.getElementById('btn-islem-yap');
+
+        if (tur === 'giris') {
+            baslik.textContent = "🔑 Dükkan Girişi";
+            btn.textContent = "Giriş Yap";
+        } else {
+            baslik.textContent = "📝 Yeni Kayıt Ol";
+            btn.textContent = "Kayıt Ol ve Başla";
+        }
+    }
+
+    function geriDonSecim() {
+        document.getElementById('giris-overlay').style.display = "none";
+        document.getElementById('secim-overlay').style.display = "flex";
+    }
+
+    function islemYap() {
         const kullaniciAdi = document.getElementById('txt-kullanici-adi').value.trim().toLowerCase();
         const sifre = document.getElementById('txt-sifre').value.trim();
+        let ilkKezMi = false;
 
         if (!kullaniciAdi || !sifre) {
             alert("Lütfen kullanıcı adı ve şifrenizi girin!");
@@ -361,7 +553,11 @@
 
         const kayitliKullanici = localStorage.getItem("user_" + kullaniciAdi);
 
-        if (kayitliKullanici) {
+        if (aktifIslemTuru === 'giris') {
+            if (!kayitliKullanici) {
+                alert("❌ Böyle bir hesap bulunamadı! Önce Kayıt Olmalısın.");
+                return;
+            }
             const userData = JSON.parse(kayitliKullanici);
             if (userData.sifre !== sifre) {
                 alert("❌ Hatalı şifre!");
@@ -375,23 +571,36 @@
                 alert("✅ Giriş başarılı!");
             }
         } else {
+            if (kayitliKullanici) {
+                alert("❌ Bu kullanıcı adı zaten alınmış! Lütfen başka bir ad seç veya Giriş Yap.");
+                return;
+            }
             mevcutKullanici = kullaniciAdi;
             const yeniUser = { sifre: sifre, saveData: null };
             localStorage.setItem("user_" + kullaniciAdi, JSON.stringify(yeniUser));
-            alert("🎉 Hesabın oluşturuldu! Oyuna başlayabilirsin.");
+            ilkKezMi = true;
         }
 
         document.getElementById('lbl-kullanici').textContent = kullaniciAdi;
         document.getElementById('giris-overlay').style.display = "none";
+        
+        if (ilkKezMi) {
+            document.getElementById('ogretici-overlay').style.display = "flex";
+            oyunDurdu = true;
+        } else {
+            oyunDurdu = false;
+            yeniMusteri();
+        }
+    }
+
+    function ogreticiKapat() {
+        document.getElementById('ogretici-overlay').style.display = "none";
         oyunDurdu = false;
         yeniMusteri();
     }
 
     function oyunuKaydet() {
-        if (!mevcutKullanici) {
-            alert("Kaydetmek için önce giriş yapmalısınız!");
-            return;
-        }
+        if (!mevcutKullanici) return alert("Kaydetmek için giriş yapmalısınız!");
 
         const saveData = {
             kasa: kasa,
@@ -399,7 +608,9 @@
             stok: stok,
             cirakVar: cirakVar,
             aktifGorev: aktifGorev,
-            gorevSayac: gorevSayac
+            gorevSayac: gorevSayac,
+            seviyeMasa: seviyeMasa,
+            seviyeDekor: seviyeDekor
         };
 
         const userData = JSON.parse(localStorage.getItem("user_" + mevcutKullanici));
@@ -412,21 +623,102 @@
     function verileriYukle(data) {
         kasa = data.kasa ?? 150;
         musteriSayisi = data.musteriSayisi ?? 1;
-        stok = data.stok ?? { et: 5, tereyag: 3, salca: 3, yogurt: 3 };
+        stok = data.stok ?? { pide: 5, et: 5, tereyag: 3, salca: 3, yogurt: 3, zcola: 5, zicetea: 5, zgoz: 5, ayran: 5, salgam: 5 };
         cirakVar = data.cirakVar ?? false;
         aktifGorev = data.aktifGorev ?? 0;
         gorevSayac = data.gorevSayac ?? 0;
+        seviyeMasa = data.seviyeMasa ?? 1;
+        seviyeDekor = data.seviyeDekor ?? 1;
 
         if (cirakVar) cirakAktifEt();
         
         document.getElementById('m-sayi').textContent = musteriSayisi;
         document.getElementById('kasa').textContent = kasa;
         gorevArayuzGuncelle();
+        gelistirmeArayuzGuncelle();
     }
 
     function cikisYap() {
-        if (confirm("Çıkış yapmak istiyor musun?")) {
-            location.reload();
+        if (confirm("Çıkış yapmak istiyor musun?")) location.reload();
+    }
+
+    function oyunDuraklatAc() {
+        oyunDurdu = !oyunDurdu;
+        const overlay = document.getElementById('ayarlar-overlay');
+        overlay.style.display = oyunDurdu ? "flex" : "none";
+    }
+
+    function menuAcKapat() {
+        const overlay = document.getElementById('menu-overlay');
+        if (overlay.style.display === "flex") {
+            overlay.style.display = "none";
+            oyunDurdu = false;
+        } else {
+            overlay.style.display = "flex";
+            oyunDurdu = true;
+        }
+    }
+
+    function oyunuYenidenBaslat() {
+        if (confirm("Oyun sıfırlansın mı?")) {
+            kasa = 150;
+            musteriSayisi = 1;
+            stok = { pide: 5, et: 5, tereyag: 3, salca: 3, yogurt: 3, zcola: 5, zicetea: 5, zgoz: 5, ayran: 5, salgam: 5 };
+            tabak = { pide: false, et: 0, tereyag: false, salca: false, yogurt: false, icecek: null };
+            oyunDurdu = false;
+            document.getElementById('ayarlar-overlay').style.display = "none";
+            yeniMusteri();
+        }
+    }
+
+    function gelistirAc() {
+        if (oyunDurdu && document.getElementById('ayarlar-overlay').style.display === "flex") return;
+        oyunDurdu = true;
+        gelistirmeArayuzGuncelle();
+        document.getElementById('gelistir-overlay').style.display = "flex";
+    }
+
+    function gelistirKapat() {
+        document.getElementById('gelistir-overlay').style.display = "none";
+        oyunDurdu = false;
+    }
+
+    function gelistirmeArayuzGuncelle() {
+        document.getElementById('lvl-masa').textContent = seviyeMasa;
+        document.getElementById('fiyat-masa').textContent = seviyeMasa * 200;
+        document.getElementById('lvl-dekor').textContent = seviyeDekor;
+        document.getElementById('fiyat-dekor').textContent = seviyeDekor * 150;
+    }
+
+    function gelistir(tur) {
+        if (tur === 'masa') {
+            let maliyet = seviyeMasa * 200;
+            if (kasa >= maliyet) {
+                kasa -= maliyet;
+                seviyeMasa++;
+                alert("🪑 Masalar yenilendi! Müşterilerin sabrı arttı.");
+            } else alert("❌ Yetersiz Bakiye!");
+        } else if (tur === 'dekor') {
+            let maliyet = seviyeDekor * 150;
+            if (kasa >= maliyet) {
+                kasa -= maliyet;
+                seviyeDekor++;
+                alert("✨ Dekorasyon güçlendirildi! Artık daha çok bahşiş alacaksın.");
+            } else alert("❌ Yetersiz Bakiye!");
+        }
+        guncelle();
+        gelistirmeArayuzGuncelle();
+    }
+
+    function depodanAl() {
+        let toplamMaliyet = 50;
+        if (kasa >= toplamMaliyet) {
+            kasa -= toplamMaliyet;
+            stok = { pide: 10, et: 10, tereyag: 5, salca: 5, yogurt: 5, zcola: 5, zicetea: 5, zgoz: 5, ayran: 5, salgam: 5 };
+            alert("📦 Depo tamamen dolduruldu! (-50₺)");
+            guncelle();
+        } else {
+            alert("❌ Depoyu doldurmak için 50₺ bakiye gerekiyor!");
         }
     }
 
@@ -494,44 +786,383 @@
 
     setInterval(musteriYuruAnimasyon, 30);
 
+    function yeniMusteri() {
+        musteriX = -100;
+        tabak = { pide: false, et: 0, tereyag: false, salca: false, yogurt: false, icecek: null };
+        
+        const cinsiyetler = ['erkek', 'kadin'];
+        const cinsiyet = cinsiyetler[Math.floor(Math.random() * cinsiyetler.length)];
+        const tenler = ['#ffdbac', '#f1c27d', '#e0ac69', '#8d5524', '#c68642'];
+        const ten = tenler[Math.floor(Math.random() * tenler.length)];
+        const saclar = ['#0f172a', '#451a03', '#b45309', '#eab308'];
+        const sacRengi = saclar[Math.floor(Math.random() * saclar.length)];
+        const tisortler = ['#ef4444', '#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ec4899'];
+        const tisort = tisortler[Math.floor(Math.random() * tisortler.length)];
+        
+        let rand = Math.random();
+        let tip = 'normal';
+        if (rand < 0.10) {
+            tip = 'sandalye';
+        } else if (rand < 0.40) {
+            tip = 'formali';
+        }
+
+        const porsiyonlar = [
+            { ad: "Yarım Porsiyon", etSayisi: 1 },
+            { ad: "Normal Porsiyon", etSayisi: 2 },
+            { ad: "Doyurucu Porsiyon", etSayisi: 3 },
+            { ad: "Mega Porsiyon", etSayisi: 4 }
+        ];
+        const secilenPorsiyon = porsiyonlar[Math.floor(Math.random() * porsiyonlar.length)];
+
+        const odemeTurleri = ['Nakit', 'POS'];
+        const odemeTuru = odemeTurleri[Math.floor(Math.random() * odemeTurleri.length)];
+        
+        const icecekler = [null, 'zcola', 'zicetea', 'zgoz', 'ayran', 'salgam'];
+        const istenenIcecek = icecekler[Math.floor(Math.random() * icecekler.length)];
+
+        siparis = {
+            pide: Math.random() > 0.3,
+            et: secilenPorsiyon.etSayisi,
+            porsiyonAdi: secilenPorsiyon.ad,
+            salca: Math.random() > 0.4,
+            tereyag: Math.random() > 0.3,
+            yogurt: Math.random() > 0.4,
+            icecek: istenenIcecek,
+            cinsiyet: cinsiyet,
+            ten: ten,
+            sacRengi: sacRengi,
+            tisort: tisort,
+            tip: tip,
+            odemeTuru: odemeTuru
+        };
+
+        maksSure = 30 + (seviyeMasa - 1) * 5;
+        kalanSure = maksSure;
+        
+        if (zamanlayici) clearInterval(zamanlayici);
+        zamanlayici = setInterval(() => {
+            if (oyunDurdu) return;
+            kalanSure--;
+            document.getElementById('kalan-saniye').textContent = kalanSure;
+            const yuzde = (kalanSure / maksSure) * 100;
+            const bar = document.getElementById('sabir-bari');
+            bar.style.width = yuzde + "%";
+            
+            if (yuzde > 50) bar.style.backgroundColor = "#22c55e";
+            else if (yuzde > 20) bar.style.backgroundColor = "#eab308";
+            else bar.style.backgroundColor = "#ef4444";
+
+            if (kalanSure <= 0) {
+                clearInterval(zamanlayici);
+                alert("😡 Müşteri çok bekledi ve sinirlenip gitti!");
+                musteriSayisi++;
+                yeniMusteri();
+            }
+        }, 1000);
+
+        guncelle();
+    }
+
+    function siparisHesapla(s) {
+        let t = 0;
+        if (s.pide) t += FIYATLAR.pide;
+        t += s.et * FIYATLAR.etParca;
+        if (s.salca) t += FIYATLAR.salca;
+        if (s.tereyag) t += FIYATLAR.tereyag;
+        if (s.yogurt) t += FIYATLAR.yogurt;
+        if (s.icecek) t += FIYATLAR[s.icecek];
+        return t;
+    }
+
+    function tabakHesapla(t) {
+        let tutar = 0;
+        if (t.pide) tutar += FIYATLAR.pide;
+        tutar += t.et * FIYATLAR.etParca;
+        if (t.salca) tutar += FIYATLAR.salca;
+        if (t.tereyag) tutar += FIYATLAR.tereyag;
+        if (t.yogurt) tutar += FIYATLAR.yogurt;
+        if (t.icecek) tutar += FIYATLAR[t.icecek];
+        return tutar;
+    }
+
+    function servisEt() {
+        if (!tabak.pide && tabak.et === 0 && !tabak.salca && !tabak.tereyag && !tabak.yogurt) {
+            return alert("Tabak henüz boş!");
+        }
+
+        let dogru = true;
+        if (tabak.pide !== siparis.pide) dogru = false;
+        if (tabak.et !== siparis.et) dogru = false;
+        if (tabak.salca !== siparis.salca) dogru = false;
+        if (tabak.tereyag !== siparis.tereyag) dogru = false;
+        if (tabak.yogurt !== siparis.yogurt) dogru = false;
+        if (tabak.icecek !== siparis.icecek) dogru = false;
+
+        if (dogru) {
+            let kazanilan = siparisHesapla(siparis);
+            let bahsis = (seviyeDekor - 1) * 15;
+            
+            if (siparis.tip === 'sandalye') {
+                bahsis += 40;
+                kazanilan *= 1.2;
+            }
+
+            let toplam = Math.round(kazanilan + bahsis);
+            kasa += toplam;
+
+            let msj = `😋 Müşteri çok memnun kaldı!\nKazanç: ${toplam} ₺`;
+            if (siparis.tip === 'sandalye') msj += " (♿ Nadir Müşteri Ekstra Bahşiş Verdi!)";
+            alert(msj);
+
+            gorevIlerle('servis');
+            musteriSayisi++;
+            yeniMusteri();
+        } else {
+            alert("❌ Yanlış sipariş veya porsiyon! Müşteri tabağı beğenmedi.");
+            musteriSayisi++;
+            yeniMusteri();
+        }
+    }
+
+    function icecekIsimCevir(kisaAd) {
+        if (kisaAd === 'zcola') return "🥤 Z-Cola";
+        if (kisaAd === 'zicetea') return "🧊 Z-IcedTea";
+        if (kisaAd === 'zgoz') return "🍾 Z-Göz";
+        if (kisaAd === 'ayran') return "🥛 Ayran";
+        if (kisaAd === 'salgam') return "🍷 Şalgam";
+        return "İçeceksiz";
+    }
+
     function sahneCiz() {
         ctx.clearRect(0, 0, 800, 400);
+
+        if (tabakZoomModu) {
+            ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 800, 400);
+
+            ctx.fillStyle = "#ffffff"; ctx.font = "bold 20px Arial";
+            ctx.fillText("🍽️ DETAYLI TABAK HAZIRLAMA (TAM EKRAN)", 200, 45);
+
+            ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(400, 210, 130, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = 6; ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
+
+            if (tabak.pide) {
+                ctx.fillStyle = "#d97706";
+                ctx.beginPath();
+                ctx.ellipse(400, 222, 110, 30, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#92400e";
+                for (let i = -75; i <= 75; i += 25) {
+                    for (let j = -15; j <= 15; j += 15) {
+                        if (Math.abs(i) + Math.abs(j*3) < 90) { 
+                            ctx.beginPath();
+                            ctx.ellipse(400 + i, 222 + j, 4, 2, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+            }
+
+            if (tabak.et > 0) {
+                ctx.fillStyle = "#78350f";
+                for (let i = 0; i < tabak.et; i++) ctx.fillRect(310 + (i * 35), 185, 30, 24);
+            }
+            if (tabak.salca) { ctx.fillStyle = "#dc2626"; ctx.fillRect(290, 215, 220, 10); }
+            if (tabak.tereyag) { ctx.fillStyle = "#facc15"; ctx.fillRect(290, 205, 220, 8); }
+            if (tabak.yogurt) { ctx.fillStyle = "#ffffff"; ctx.fillRect(270, 185, 35, 35); }
+
+            if (tabak.icecek) {
+                if (tabak.icecek === 'zcola') {
+                    ctx.fillStyle = "#991b1b"; ctx.fillRect(570, 140, 45, 80);
+                    ctx.fillStyle = "#ffffff"; ctx.font = "bold 9px Arial"; ctx.fillText("Z-COLA", 573, 180);
+                } else if (tabak.icecek === 'zicetea') {
+                    ctx.fillStyle = "#94a3b8"; ctx.fillRect(570, 140, 45, 80);
+                    ctx.fillStyle = "#d97706"; ctx.fillRect(575, 160, 35, 40);
+                    ctx.fillStyle = "#000000"; ctx.font = "bold 8px Arial"; ctx.fillText("ICETEA", 573, 180);
+                } else if (tabak.icecek === 'zgoz') {
+                    ctx.fillStyle = "#0284c7"; ctx.fillRect(575, 140, 35, 80);
+                    ctx.fillStyle = "#ffffff"; ctx.font = "bold 8px Arial"; ctx.fillText("Z-GÖZ", 576, 180);
+                } else if (tabak.icecek === 'ayran') {
+                    ctx.fillStyle = "#ffffff"; ctx.fillRect(570, 140, 45, 80);
+                    ctx.fillStyle = "#000"; ctx.font = "bold 9px Arial"; ctx.fillText("AYRAN", 573, 180);
+                } else if (tabak.icecek === 'salgam') {
+                    ctx.fillStyle = "#881337"; ctx.fillRect(570, 140, 45, 80);
+                    ctx.fillStyle = "#fff"; ctx.font = "bold 9px Arial"; ctx.fillText("ŞALGAM", 572, 180);
+                }
+            }
+
+            ctx.fillStyle = "#ef4444"; ctx.fillRect(650, 20, 120, 40);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 14px Arial"; ctx.fillText("❌ Kapat", 680, 45);
+
+            ctx.fillStyle = "#22c55e"; ctx.fillRect(300, 340, 200, 45);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 16px Arial"; ctx.fillText("✅ SERVİS ET", 350, 368);
+            return;
+        }
+
         const m = (aci % 360 + 360) % 360;
 
         if (m === 0) {
             ctx.fillStyle = "#1e293b"; ctx.fillRect(0, 0, 800, 220);
             ctx.fillStyle = "#334155"; ctx.fillRect(0, 220, 800, 180);
 
-            ctx.fillStyle = siparis.tisort || "#3498db"; ctx.fillRect(musteriX, 140, 80, 80);
-            ctx.fillStyle = siparis.ten || "#ffdbac"; ctx.fillRect(musteriX + 15, 80, 50, 60);
-            ctx.fillStyle = "#0f172a"; ctx.fillRect(musteriX + 10, 70, 60, 20);
-            ctx.fillStyle = "#000"; ctx.fillRect(musteriX + 25, 100, 6, 6); ctx.fillRect(musteriX + 45, 100, 6, 6);
+            ctx.fillStyle = "#78350f"; ctx.fillRect(60, 30, 90, 65);
+            ctx.fillStyle = "#facc15"; ctx.fillRect(63, 33, 84, 59);
+            ctx.fillStyle = "#0f172a"; ctx.fillRect(66, 36, 78, 53);
+            ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(105, 66, 20, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#78350f"; ctx.fillRect(92, 60, 26, 8);
+            ctx.fillStyle = "#dc2626"; ctx.fillRect(92, 68, 26, 3);
+            ctx.fillStyle = "#ffffff"; ctx.font = "bold 9px Arial"; ctx.fillText("İSKENDER", 80, 48);
+
+            ctx.fillStyle = "#78350f"; ctx.fillRect(230, 25, 110, 70);
+            ctx.fillStyle = "#b45309"; ctx.fillRect(233, 28, 104, 64);
+            ctx.fillStyle = "#38bdf8"; ctx.fillRect(236, 31, 98, 58);
+            ctx.fillStyle = "#22c55e"; ctx.fillRect(236, 65, 98, 24);
+            ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(310, 48, 8, 0, Math.PI * 2); ctx.fill();
+
+            if (siparis) {
+                if (siparis.tip === 'sandalye') {
+                    ctx.fillStyle = "#64748b";
+                    ctx.fillRect(musteriX + 15, 140, 8, 55); 
+                    ctx.fillRect(musteriX + 15, 175, 45, 8); 
+                    
+                    ctx.fillStyle = siparis.tisort; 
+                    ctx.fillRect(musteriX + 22, 130, 36, 45); 
+                    
+                    ctx.fillStyle = siparis.ten; 
+                    ctx.fillRect(musteriX + 25, 85, 30, 45);
+
+                    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; 
+                    ctx.beginPath(); ctx.arc(musteriX + 35, 185, 20, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = "#475569";
+                    ctx.beginPath(); ctx.arc(musteriX + 35, 185, 6, 0, Math.PI * 2); ctx.fill();
+
+                    ctx.fillStyle = "#94a3b8";
+                    ctx.beginPath(); ctx.arc(musteriX + 60, 200, 5, 0, Math.PI * 2); ctx.fill();
+
+                } else {
+                    ctx.fillStyle = siparis.tisort; ctx.fillRect(musteriX + 10, 130, 60, 70);
+                    ctx.fillStyle = siparis.ten; ctx.fillRect(musteriX + 18, 75, 44, 50);
+                }
+
+                ctx.fillStyle = siparis.sacRengi || "#0f172a";
+                let kx = siparis.tip === 'sandalye' ? musteriX + 7 : musteriX;
+                if (siparis.cinsiyet === 'kadin') {
+                    ctx.fillRect(kx + 18, 75, 44, 12);
+                    ctx.fillRect(kx + 14, 85, 10, 45);
+                    ctx.fillRect(kx + 52, 85, 10, 45);
+                } else {
+                    ctx.fillRect(kx + 18, 75, 44, 12);
+                }
+
+                if (siparis.tip === 'formali') {
+                    ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px Arial";
+                    ctx.fillText("10", musteriX + 30, 165);
+                }
+
+                ctx.fillStyle = "#000"; 
+                let gx = siparis.tip === 'sandalye' ? musteriX + 10 : musteriX;
+                ctx.fillRect(gx + 26, 95, 5, 5); 
+                ctx.fillRect(gx + 42, 95, 5, 5);
+            }
 
             ctx.fillStyle = "#475569"; ctx.fillRect(250, 200, 300, 30);
+            ctx.fillStyle = "#1e293b"; ctx.fillRect(680, 100, 100, 120);
+            ctx.fillStyle = "#78350f"; ctx.fillRect(705, 115, 50, 90);
+            ctx.fillStyle = "#facc15"; ctx.font = "bold 11px Arial";
+            ctx.fillText("🥩 Et Kes (Tıkla)", 685, 90);
 
             if (siparis && siparis.et) {
-                ctx.fillStyle = "#ffffff"; ctx.fillRect(450, 15, 230, 110);
+                ctx.fillStyle = "#ffffff"; ctx.fillRect(430, 10, 265, 135);
                 ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Arial";
                 const odemeTxt = siparis.odemeTuru === "POS" ? "💳 Kart" : "💵 Nakit";
-                ctx.fillText(`💬 Sipariş (${odemeTxt}):`, 460, 32);
+                let etiket = siparis.tip === 'sandalye' ? " (♿ RARÊ 2X)" : (siparis.tip === 'formali' ? " (⚽)" : "");
+                
+                ctx.fillText(`💬 Sipariş${etiket} [${odemeTxt}]:`, 440, 26);
                 ctx.font = "12px Arial";
-                ctx.fillText(`• ${siparis.et} Parça Et (${siparis.et * FIYATLAR.etParca}₺)`, 465, 50);
-                ctx.fillText(`• ${siparis.salca ? "Salçalı" : "Salçasız"} / ${siparis.yogurt ? "Yoğurtlu" : "Yoğurtsuz"}`, 465, 67);
-                ctx.fillText(`• ${siparis.tereyag ? "Tereyağlı" : "Sade"}`, 465, 84);
+                ctx.fillText(`• ${siparis.porsiyonAdi} (${siparis.et} Et)`, 445, 42);
+                ctx.fillText(`• ${siparis.pide ? "Tırnak Pidesi Tabanlı" : "Pidesiz"}`, 445, 58);
+                ctx.fillText(`• ${siparis.salca ? "Salçalı" : "Salçasız"} / ${siparis.yogurt ? "Yoğurtlu" : "Yoğurtsuz"}`, 445, 74);
+                ctx.fillText(`• ${siparis.tereyag ? "Tereyağlı" : "Sade"}`, 445, 90);
+                let icerik = icecekIsimCevir(siparis.icecek);
+                ctx.fillText(`• İçecek: ${icerik}`, 445, 106);
                 ctx.fillStyle = "#16a34a"; ctx.font = "bold 13px Arial";
-                ctx.fillText(`Toplam: ${siparisHesapla(siparis)} ₺`, 465, 108);
+                ctx.fillText(`Toplam: ${siparisHesapla(siparis)} ₺`, 445, 124);
             }
 
-            ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 300, 800, 100);
-            ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(400, 350, 65, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 280, 800, 120);
 
+            // İçecek Paneli Çizimi
+            ctx.fillStyle = "#38bdf8"; ctx.fillRect(2, 290, 200, 85);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 9px Arial"; ctx.fillText("🥤 İÇECEKLER", 10, 305);
+            
+            // 1. Z-Cola
+            ctx.fillStyle = "#991b1b"; ctx.fillRect(5, 315, 34, 52);
+            ctx.fillStyle = "#000"; ctx.font = "bold 7px Arial"; ctx.fillText("Z-COLA", 6, 342);
+            
+            // 2. Z-IcedTea
+            ctx.fillStyle = "#94a3b8"; ctx.fillRect(44, 315, 34, 52);
+            ctx.fillStyle = "#d97706"; ctx.fillRect(47, 330, 28, 20);
+            ctx.fillStyle = "#000"; ctx.font = "bold 6px Arial"; ctx.fillText("Z-TEA", 48, 342);
+
+            // 3. Z-Göz
+            ctx.fillStyle = "#0284c7"; ctx.fillRect(83, 315, 34, 52);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 6px Arial"; ctx.fillText("Z-GÖZ", 86, 342);
+
+            // 4. Ayran
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(122, 315, 34, 52);
+            ctx.fillStyle = "#000"; ctx.font = "bold 6px Arial"; ctx.fillText("AYRAN", 123, 342);
+
+            // 5. Şalgam
+            ctx.fillStyle = "#881337"; ctx.fillRect(161, 315, 34, 52);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 6px Arial"; ctx.fillText("ŞALGAM", 162, 342);
+
+            // Pide Butonu Çizimi
+            ctx.fillStyle = "#d97706"; ctx.fillRect(215, 295, 80, 80);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 12px Arial"; ctx.fillText("🫓 Pide", 235, 340);
+
+            ctx.fillStyle = "#facc15"; ctx.fillRect(300, 310, 60, 60);
+            ctx.fillStyle = "#000"; ctx.font = "bold 11px Arial"; ctx.fillText("🧈 Yağ", 310, 345);
+
+            ctx.fillStyle = "#dc2626"; ctx.fillRect(530, 310, 65, 60);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 11px Arial"; ctx.fillText("🍅 Salça", 538, 345);
+
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(600, 310, 65, 60);
+            ctx.fillStyle = "#000"; ctx.font = "bold 11px Arial"; ctx.fillText("🥛 Yoğurt", 606, 345);
+
+            ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(440, 340, 50, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#38bdf8"; ctx.font = "bold 10px Arial"; ctx.fillText("🔍 Tabak (Tıkla)", 405, 275);
+
+            if (tabak.pide) { 
+                ctx.fillStyle = "#d97706"; 
+                ctx.beginPath();
+                ctx.ellipse(440, 345, 40, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = "#92400e";
+                for (let i = -20; i <= 20; i += 12) {
+                    ctx.beginPath();
+                    ctx.arc(440 + i, 345, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
             if (tabak.et > 0) {
                 ctx.fillStyle = "#78350f";
-                for (let i = 0; i < tabak.et; i++) ctx.fillRect(355 + (i * 18), 340, 16, 12);
+                for (let i = 0; i < tabak.et; i++) ctx.fillRect(410 + (i * 14), 332, 12, 10);
             }
-            if (tabak.salca) { ctx.fillStyle = "#dc2626"; ctx.fillRect(345, 354, 110, 5); }
-            if (tabak.tereyag) { ctx.fillStyle = "#facc15"; ctx.fillRect(345, 348, 110, 4); }
-            if (tabak.yogurt) { ctx.fillStyle = "#ffffff"; ctx.fillRect(335, 340, 18, 18); }
+            if (tabak.salca) { ctx.fillStyle = "#dc2626"; ctx.fillRect(405, 344, 70, 4); }
+            if (tabak.tereyag) { ctx.fillStyle = "#facc15"; ctx.fillRect(405, 338, 70, 3); }
+            if (tabak.yogurt) { ctx.fillStyle = "#ffffff"; ctx.fillRect(395, 330, 14, 14); }
+
+            if (tabak.icecek) {
+                if (tabak.icecek === 'zcola') ctx.fillStyle = "#991b1b";
+                else if (tabak.icecek === 'zicetea') ctx.fillStyle = "#94a3b8";
+                else if (tabak.icecek === 'zgoz') ctx.fillStyle = "#0284c7";
+                else if (tabak.icecek === 'ayran') ctx.fillStyle = "#ffffff";
+                else if (tabak.icecek === 'salgam') ctx.fillStyle = "#881337";
+                
+                ctx.fillRect(495, 320, 16, 26);
+            }
 
             if (cirakVar) {
                 ctx.fillStyle = "#ec4899"; ctx.fillRect(720, 260, 40, 50);
@@ -544,207 +1175,47 @@
             ctx.fillStyle = "#334155"; ctx.fillRect(0, 220, 800, 180);
             ctx.fillStyle = "#ea580c"; ctx.fillRect(340, 40, 120, 180);
             ctx.fillStyle = "#ffffff"; ctx.font = "bold 14px Arial"; ctx.fillText("🚪 DEPO KAPISI", 345, 90);
-
         } else if (m === 180) {
-            ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, 800, 220);
-            ctx.fillStyle = "#1e293b"; ctx.fillRect(0, 220, 800, 180);
-            ctx.fillStyle = "#b45309";
-            ctx.fillRect(150, 120, 80, 80); ctx.fillRect(300, 130, 70, 70);
-            ctx.fillStyle = "#38bdf8"; ctx.font = "bold 15px Arial"; ctx.fillText("📦 DEPO İÇİ", 150, 50);
-
+            ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, 800, 400);
+            ctx.fillStyle = "#38bdf8"; ctx.font = "bold 20px Arial"; ctx.fillText("📦 DEPO RAFLARI", 320, 60);
+            ctx.fillStyle = "#cbd5e1"; ctx.fillRect(150, 120, 500, 12); ctx.fillRect(150, 220, 500, 12);
+            ctx.fillStyle = "#facc15"; ctx.font = "bold 14px Arial"; ctx.fillText("Depoyu doldurmak için tıklayın!", 285, 280);
         } else if (m === 270) {
-            ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 800, 220);
-            ctx.fillStyle = "#334155"; ctx.fillRect(0, 220, 800, 180);
-            ctx.fillStyle = "#1e293b"; ctx.fillRect(340, 30, 120, 190);
-            ctx.fillStyle = "#78350f"; ctx.fillRect(355, 50, 90, 150);
-            ctx.fillStyle = "#ef4444"; ctx.font = "bold 14px Arial"; ctx.fillText("🔥 DÖNER OCAĞI", 345, 20);
+            ctx.fillStyle = "#1e293b"; ctx.fillRect(0, 0, 800, 400);
+            ctx.fillStyle = "#78350f"; ctx.fillRect(340, 50, 120, 200);
+            ctx.fillStyle = "#b45309"; ctx.fillRect(350, 70, 100, 160);
+            ctx.fillStyle = "#ffffff"; ctx.font = "bold 16px Arial"; ctx.fillText("🔥 DÖNER TEZGAHI 🔥", 300, 30);
         }
-    }
-
-    function don(d) {
-        if (oyunDurdu) return;
-        aci += d; 
-        sahneCiz(); 
-    }
-
-    function etEkle() {
-        if (oyunDurdu) return;
-        const m = (aci % 360 + 360) % 360;
-        if (m !== 0 && m !== 270) return alert("Döner kesmek için tabağa veya ocağa bakmalısın!");
-        if (stok.et <= 0) return alert("Et bitti! Depoya git!");
-        
-        if (tabak.et < 5) { 
-            tabak.et++; 
-            stok.et--; 
-            gorevIlerle("et");
-        }
-        guncelle();
-    }
-
-    function sosEkle(tur) {
-        if (oyunDurdu) return;
-        const m = (aci % 360 + 360) % 360;
-        if (m !== 0) return alert("Sos eklemek için tabağa/müşteriye bakmalısın!");
-        if (stok[tur] <= 0) return alert(tur.toUpperCase() + " bitti!");
-        if (!tabak[tur]) { tabak[tur] = true; stok[tur]--; }
-        guncelle();
-    }
-
-    function depodanAl() {
-        if (oyunDurdu) return;
-        const m = (aci % 360 + 360) % 360;
-        if (m !== 180) return alert("Depo alanına (180°) dönmelisin!");
-
-        const eksikEt = MAX_STOK.et - stok.et;
-        const eksikTereyag = MAX_STOK.tereyag - stok.tereyag;
-        const eksikSalca = MAX_STOK.salca - stok.salca;
-        const eksikYogurt = MAX_STOK.yogurt - stok.yogurt;
-
-        const toplamMaliyet = (eksikEt * DEPO_MALIYET.et) + (eksikTereyag * DEPO_MALIYET.tereyag) + (eksikSalca * DEPO_MALIYET.salca) + (eksikYogurt * DEPO_MALIYET.yogurt);
-
-        if (toplamMaliyet === 0) return alert("Depo zaten dolu!");
-        if (kasa < toplamMaliyet) return alert("❌ Yeterli para yok!");
-
-        kasa -= toplamMaliyet;
-        stok = { et: MAX_STOK.et, tereyag: MAX_STOK.tereyag, salca: MAX_STOK.salca, yogurt: MAX_STOK.yogurt };
-        guncelle();
     }
 
     function guncelle() {
+        document.getElementById('stok-pide').textContent = stok.pide;
         document.getElementById('stok-et').textContent = stok.et;
         document.getElementById('stok-salca').textContent = stok.salca;
         document.getElementById('stok-tereyag').textContent = stok.tereyag;
         document.getElementById('stok-yogurt').textContent = stok.yogurt;
-        document.getElementById('kasa').textContent = kasa;
+        document.getElementById('stok-zcola').textContent = stok.zcola;
+        document.getElementById('stok-zicetea').textContent = stok.zicetea;
+        document.getElementById('stok-zgoz').textContent = stok.zgoz;
+        document.getElementById('stok-ayran').textContent = stok.ayran;
+        document.getElementById('stok-salgam').textContent = stok.salgam;
 
-        const liste = [];
-        if (tabak.et > 0) liste.push(tabak.et + " Et");
-        if (tabak.salca) liste.push("Salça");
-        if (tabak.tereyag) liste.push("Tereyağı");
-        if (tabak.yogurt) liste.push("Yoğurt");
-        
-        document.getElementById('durum').textContent = "Tabak: " + (liste.length ? liste.join(" + ") : "Boş") + " | " + tabakHesapla(tabak) + " ₺";
+        document.getElementById('kasa').textContent = kasa;
+        document.getElementById('m-sayi').textContent = musteriSayisi;
+
+        let icerikStr = [];
+        if (tabak.pide) icerikStr.push("Pide");
+        if (tabak.et > 0) icerikStr.push(`${tabak.et} Et`);
+        if (tabak.salca) icerikStr.push("Salça");
+        if (tabak.tereyag) icerikStr.push("Yağ");
+        if (tabak.yogurt) icerikStr.push("Yoğurt");
+        if (tabak.icecek) icerikStr.push(icecekIsimCevir(tabak.icecek));
+
+        let durumYazi = icerikStr.length > 0 ? icerikStr.join(" + ") : "Boş";
+        document.getElementById('durum').textContent = `Hazırlanan Tabak: ${durumYazi} | Tutar: ${tabakHesapla(tabak)} ₺ | 💡 Tabağa tıklayarak dev moda geçebilirsin!`;
+
         sahneCiz();
     }
-
-    function yeniMusteri() {
-        musteriX = -100;
-        
-        const tenler = ["#e0ac69", "#f1c27d", "#ffdbac", "#8d5524"];
-        const tisortler = ["#e74c3c", "#3498db", "#2ecc71", "#9b59b6", "#f1c40f"];
-        
-        siparis = {
-            et: Math.floor(Math.random() * 4) + 1,
-            salca: Math.random() > 0.3,
-            tereyag: Math.random() > 0.3,
-            yogurt: Math.random() > 0.3,
-            odemeTuru: Math.random() > 0.5 ? "POS" : "NAKİT",
-            ten: tenler[Math.floor(Math.random() * tenler.length)],
-            tisort: tisortler[Math.floor(Math.random() * tisortler.length)]
-        };
-        
-        tabak = { et: 0, tereyag: false, salca: false, yogurt: false };
-        guncelle();
-        zamanlayiciBaslat();
-    }
-
-    function zamanlayiciBaslat() {
-        if (zamanlayici) clearInterval(zamanlayici);
-        kalanSure = MAKS_SURE;
-        sabirBariGuncelle();
-
-        zamanlayici = setInterval(function() {
-            if (oyunDurdu) return;
-            kalanSure--;
-            sabirBariGuncelle();
-
-            if (kalanSure <= 0) {
-                clearInterval(zamanlayici);
-                kasa -= 30;
-                alert("⏰ Müşteri kaçtı! (-30₺ Ceza)");
-                sonrakiMusteri();
-            }
-        }, 1000);
-    }
-
-    function sabirBariGuncelle() {
-        const yuzde = (kalanSure / MAKS_SURE) * 100;
-        const bar = document.getElementById('sabir-bari');
-        document.getElementById('kalan-saniye').textContent = kalanSure;
-        bar.style.width = yuzde + "%";
-        bar.style.backgroundColor = yuzde > 50 ? "#22c55e" : (yuzde > 20 ? "#eab308" : "#ef4444");
-    }
-
-    function siparisHesapla(s) {
-        if (!s) return 0;
-        return (s.et * FIYATLAR.etParca) + (s.tereyag ? FIYATLAR.tereyag : 0) + (s.salca ? FIYATLAR.salca : 0) + (s.yogurt ? FIYATLAR.yogurt : 0);
-    }
-
-    function tabakHesapla(t) {
-        return (t.et * FIYATLAR.etParca) + (t.tereyag ? FIYATLAR.tereyag : 0) + (t.salca ? FIYATLAR.salca : 0) + (t.yogurt ? FIYATLAR.yogurt : 0);
-    }
-
-    function servisEt() {
-        if (oyunDurdu) return;
-        const m = (aci % 360 + 360) % 360;
-        if (m !== 0) return alert("Servis için müşteriye bakmalısın!");
-
-        const dogru = tabak.et === siparis.et && tabak.salca === siparis.salca && tabak.tereyag === siparis.tereyag && tabak.yogurt === siparis.yogurt;
-        const gercekTutar = siparisHesapla(siparis);
-
-        if (!dogru) {
-            if (zamanlayici) clearInterval(zamanlayici);
-            kasa -= 50;
-            alert("😡 Yanlış sipariş! (-50₺ Ceza)");
-            sonrakiMusteri();
-            return;
-        }
-
-        if (zamanlayici) clearInterval(zamanlayici);
-        kasa += gercekTutar;
-        gorevIlerle("servis");
-        sonrakiMusteri();
-    }
-
-    function sonrakiMusteri() {
-        musteriSayisi++;
-        document.getElementById('m-sayi').textContent = musteriSayisi;
-        yeniMusteri();
-    }
-
-    function oyunDuraklatAç() {
-        if (!mevcutKullanici) return;
-        oyunDurdu = !oyunDurdu;
-        document.getElementById('ayarlar-overlay').style.display = oyunDurdu ? "flex" : "none";
-    }
-
-    function oyunuYenidenBaslat() {
-        if (!confirm("Oyunu sıfırlayıp yeniden başlamak istediğine emin misin?")) return;
-        kasa = 150;
-        musteriSayisi = 1;
-        aci = 0;
-        cirakVar = false;
-        if (cirakInterval) clearInterval(cirakInterval);
-        stok = { et: 5, tereyag: 3, salca: 3, yogurt: 3 };
-        tabak = { et: 0, tereyag: false, salca: false, yogurt: false };
-        aktifGorev = 0;
-        gorevSayac = 0;
-        document.getElementById('btn-cirak').textContent = "Çırak (150₺)";
-        document.getElementById('ayarlar-overlay').style.display = "none";
-        document.getElementById('m-sayi').textContent = musteriSayisi;
-        oyunDurdu = false;
-        gorevArayuzGuncelle();
-        yeniMusteri();
-    }
-
-    gorevArayuzGuncelle();
 </script>
-
-</body>
-</html>
-
-  <script>
-    
-  </script>
 </body>
 </html>
